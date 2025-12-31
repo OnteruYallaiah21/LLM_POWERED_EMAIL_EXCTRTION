@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glass Box Model</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: 
+                url('image.png') no-repeat center center,
+                #f5f5f0;
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Fallback background */
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                url('image.png') no-repeat center center,
+                linear-gradient(135deg, #f5f5f0 0%, #e8e8e0 100%);
+            background-size: cover;
+            z-index: -1;
+        }
+
+        /* Small Glass Box Model */
+        .glass-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0); /* Default opacity 0% */
+            backdrop-filter: blur(0px); /* Default blur 0 */
+            -webkit-backdrop-filter: blur(0px);
+            border-radius: 16px;
+            padding: 40px 50px;
+            width: 350px;
+            min-height: 250px;
+            color: #ffffff; /* Default text color - white */
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05); /* Default border 5% */
+            animation: fadeIn 0.5s ease;
+            transition: background 0.3s ease, backdrop-filter 0.3s ease, transform 0.2s ease, border-color 0.3s ease, color 0.3s ease;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .glass-box h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            transition: font-size 0.3s ease, font-weight 0.3s ease, color 0.3s ease;
+        }
+
+        .glass-box p {
+            font-size: 15px;
+            opacity: 0.9;
+            line-height: 1.8;
+            margin-bottom: 10px;
+            transition: font-size 0.3s ease, font-weight 0.3s ease, color 0.3s ease;
+        }
+
+        .glass-box .subtitle {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-top: 15px;
+            transition: font-size 0.3s ease, font-weight 0.3s ease, color 0.3s ease;
+        }
+
+        /* Control Sidebar */
+        .control-sidebar {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 0 20px 20px 0;
+            padding: 25px;
+            width: 300px;
+            color: white;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-left: none;
+            z-index: 1000;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .control-sidebar h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .control-sidebar .subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-label {
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: block;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            transition: transform 0.2s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .value-display {
+            font-size: 13px;
+            opacity: 0.8;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .color-picker {
+            width: 60px;
+            height: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .color-picker::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .color-picker::-webkit-color-swatch {
+            border: none;
+            border-radius: 6px;
+        }
+
+        .color-picker::-moz-color-swatch {
+            border: none;
+            border-radius: 6px;
+        }
+
+        .color-presets {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 400px) {
+            .color-presets {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .color-preset-btn {
+            width: 100%;
+            height: 35px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .color-preset-btn:hover {
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .preset-btn {
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .preset-btn.active {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: rgba(255, 0, 0, 0.5);
+        }
+
+        .toggle-sidebar-btn {
+            position: fixed;
+            left: 10px;
+            top: 10px;
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .toggle-sidebar-btn:hover {
+            background: rgba(0, 0, 0, 0.8);
+            transform: scale(1.1);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Scrollbar */
+        .control-sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .control-sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .control-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .control-sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <button class="toggle-sidebar-btn" id="toggleSidebarBtn">🎨</button>
+
+    <div class="control-sidebar" id="controlSidebar">
+        <h3>Glass Intensity Controls</h3>
+        <div class="subtitle">Controls apply to Glass Box Model</div>
+        
+        <div class="control-group">
+            <label class="control-label">Background Opacity</label>
+            <input type="range" min="0" max="100" value="0" class="slider" id="opacitySlider">
+            <div class="value-display" id="opacityValue">0%</div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Blur Intensity</label>
+            <input type="range" min="0" max="30" value="0" class="slider" id="blurSlider">
+            <div class="value-display" id="blurValue">0px</div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Border Opacity</label>
+            <input type="range" min="0" max="100" value="5" class="slider" id="borderSlider">
+            <div class="value-display" id="borderValue">5%</div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Text Color</label>
+            <div class="color-picker-wrapper">
+                <input type="color" class="color-picker" id="textColorPicker" value="#ffffff">
+                <div class="value-display" id="textColorValue">#ffffff</div>
+            </div>
+            <div class="color-presets">
+                <button class="color-preset-btn" style="background: #ffffff;" data-color="#ffffff" title="White"></button>
+                <button class="color-preset-btn" style="background: #000000;" data-color="#000000" title="Black"></button>
+                <button class="color-preset-btn" style="background: #ff6b6b;" data-color="#ff6b6b" title="Red"></button>
+                <button class="color-preset-btn" style="background: #4ecdc4;" data-color="#4ecdc4" title="Cyan"></button>
+                <button class="color-preset-btn" style="background: #ffe66d;" data-color="#ffe66d" title="Yellow"></button>
+                <button class="color-preset-btn" style="background: #a8e6cf;" data-color="#a8e6cf" title="Green"></button>
+                <button class="color-preset-btn" style="background: #ff8b94;" data-color="#ff8b94" title="Pink"></button>
+                <button class="color-preset-btn" style="background: #95e1d3;" data-color="#95e1d3" title="Teal"></button>
+                <button class="color-preset-btn" style="background: #ffa07a;" data-color="#ffa07a" title="Light Salmon"></button>
+                <button class="color-preset-btn" style="background: #98d8c8;" data-color="#98d8c8" title="Mint"></button>
+                <button class="color-preset-btn" style="background: #f7dc6f;" data-color="#f7dc6f" title="Light Yellow"></button>
+                <button class="color-preset-btn" style="background: #bb8fce;" data-color="#bb8fce" title="Lavender"></button>
+                <button class="color-preset-btn" style="background: #85c1e2;" data-color="#85c1e2" title="Sky Blue"></button>
+                <button class="color-preset-btn" style="background: #f8c471;" data-color="#f8c471" title="Peach"></button>
+                <button class="color-preset-btn" style="background: #82e0aa;" data-color="#82e0aa" title="Light Green"></button>
+                <button class="color-preset-btn" style="background: #f1948a;" data-color="#f1948a" title="Coral"></button>
+                <button class="color-preset-btn" style="background: #5dade2;" data-color="#5dade2" title="Blue"></button>
+                <button class="color-preset-btn" style="background: #58d68d;" data-color="#58d68d" title="Emerald"></button>
+                <button class="color-preset-btn" style="background: #f39c12;" data-color="#f39c12" title="Orange"></button>
+                <button class="color-preset-btn" style="background: #e74c3c;" data-color="#e74c3c" title="Bright Red"></button>
+                <button class="color-preset-btn" style="background: #9b59b6;" data-color="#9b59b6" title="Purple"></button>
+                <button class="color-preset-btn" style="background: #3498db;" data-color="#3498db" title="Bright Blue"></button>
+                <button class="color-preset-btn" style="background: #1abc9c;" data-color="#1abc9c" title="Turquoise"></button>
+                <button class="color-preset-btn" style="background: #f1c40f;" data-color="#f1c40f" title="Gold"></button>
+                <button class="color-preset-btn" style="background: #e67e22;" data-color="#e67e22" title="Dark Orange"></button>
+                <button class="color-preset-btn" style="background: #c0392b;" data-color="#c0392b" title="Dark Red"></button>
+                <button class="color-preset-btn" style="background: #8e44ad;" data-color="#8e44ad" title="Dark Purple"></button>
+                <button class="color-preset-btn" style="background: #2980b9;" data-color="#2980b9" title="Navy Blue"></button>
+                <button class="color-preset-btn" style="background: #16a085;" data-color="#16a085" title="Dark Teal"></button>
+                <button class="color-preset-btn" style="background: #27ae60;" data-color="#27ae60" title="Dark Green"></button>
+                <button class="color-preset-btn" style="background: #d35400;" data-color="#d35400" title="Brown"></button>
+                <button class="color-preset-btn" style="background: #7f8c8d;" data-color="#7f8c8d" title="Gray"></button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Font Weight (Bold)</label>
+            <input type="range" min="100" max="900" value="400" step="100" class="slider" id="fontWeightSlider">
+            <div class="value-display" id="fontWeightValue">400 (Normal)</div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Font Size</label>
+            <input type="range" min="10" max="72" value="15" class="slider" id="fontSizeSlider">
+            <div class="value-display" id="fontSizeValue">15px</div>
+        </div>
+
+        <div class="control-group">
+            <label class="control-label">Quick Presets</label>
+            <div class="preset-buttons">
+                <button class="preset-btn" data-preset="light">Light</button>
+                <button class="preset-btn" data-preset="medium">Medium</button>
+                <button class="preset-btn" data-preset="dark">Dark</button>
+                <button class="preset-btn" data-preset="ultra">Ultra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Glass Box Model -->
+    <div class="glass-box" id="glassBox">
+        <h2>Glass Box Model</h2>
+        <p>This is a standalone glass box model with adjustable glass intensity controls.</p>
+        <p>Adjust the controls in the sidebar to see real-time changes to the glass effect.</p>
+        <div class="subtitle">Background: 0% | Blur: 0px | Border: 5%</div>
+    </div>
+
+    <script>
+        const glassBox = document.getElementById("glassBox");
+        const toggleSidebarBtn = document.getElementById("toggleSidebarBtn");
+        const controlSidebar = document.getElementById("controlSidebar");
+        const opacitySlider = document.getElementById("opacitySlider");
+        const blurSlider = document.getElementById("blurSlider");
+        const borderSlider = document.getElementById("borderSlider");
+        const opacityValue = document.getElementById("opacityValue");
+        const blurValue = document.getElementById("blurValue");
+        const borderValue = document.getElementById("borderValue");
+        const textColorPicker = document.getElementById("textColorPicker");
+        const textColorValue = document.getElementById("textColorValue");
+        const fontWeightSlider = document.getElementById("fontWeightSlider");
+        const fontWeightValue = document.getElementById("fontWeightValue");
+        const fontSizeSlider = document.getElementById("fontSizeSlider");
+        const fontSizeValue = document.getElementById("fontSizeValue");
+        const colorPresetButtons = document.querySelectorAll(".color-preset-btn");
+        const presetButtons = document.querySelectorAll(".preset-btn");
+
+        // Toggle sidebar
+        toggleSidebarBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            controlSidebar.classList.toggle("hidden");
+        });
+
+        // Get font weight label
+        function getFontWeightLabel(weight) {
+            const labels = {
+                100: 'Thin',
+                200: 'Extra Light',
+                300: 'Light',
+                400: 'Normal',
+                500: 'Medium',
+                600: 'Semi Bold',
+                700: 'Bold',
+                800: 'Extra Bold',
+                900: 'Black (Heavy)'
+            };
+            return labels[weight] || weight;
+        }
+
+        // Update glass box style
+        function updateGlassStyle() {
+            if (!glassBox || !opacitySlider || !blurSlider || !borderSlider || !textColorPicker || !fontWeightSlider || !fontSizeSlider) {
+                console.error('Elements not found');
+                return;
+            }
+            
+            const opacity = opacitySlider.value / 100;
+            const blur = blurSlider.value;
+            const borderOpacity = borderSlider.value / 100;
+            const textColor = textColorPicker.value;
+            const fontWeight = fontWeightSlider.value;
+            const fontSize = parseInt(fontSizeSlider.value);
+            
+            // Apply styles to glass box container
+            glassBox.style.background = `rgba(0, 0, 0, ${opacity})`;
+            glassBox.style.backdropFilter = `blur(${blur}px)`;
+            glassBox.style.webkitBackdropFilter = `blur(${blur}px)`;
+            glassBox.style.borderColor = `rgba(255, 255, 255, ${borderOpacity})`;
+            
+            // Apply text styles to all text elements inside with proportional sizing
+            const h2 = glassBox.querySelector('h2');
+            const paragraphs = glassBox.querySelectorAll('p');
+            const subtitle = glassBox.querySelector('.subtitle');
+            
+            // Apply to h2
+            if (h2) {
+                h2.style.setProperty('color', textColor, 'important');
+                h2.style.setProperty('font-weight', fontWeight, 'important');
+                h2.style.setProperty('font-size', `${fontSize * 1.6}px`, 'important');
+            }
+            
+            // Apply to paragraphs
+            paragraphs.forEach(p => {
+                p.style.setProperty('color', textColor, 'important');
+                p.style.setProperty('font-weight', fontWeight, 'important');
+                p.style.setProperty('font-size', `${fontSize}px`, 'important');
+            });
+            
+            // Apply to subtitle
+            if (subtitle) {
+                subtitle.style.setProperty('color', textColor, 'important');
+                subtitle.style.setProperty('font-weight', fontWeight, 'important');
+                subtitle.style.setProperty('font-size', `${Math.round(fontSize * 0.87)}px`, 'important');
+                subtitle.textContent = `Background: ${opacitySlider.value}% | Blur: ${blur}px | Border: ${borderSlider.value}%`;
+            }
+            
+            // Update display values
+            if (opacityValue) opacityValue.textContent = `${opacitySlider.value}%`;
+            if (blurValue) blurValue.textContent = `${blur}px`;
+            if (borderValue) borderValue.textContent = `${borderSlider.value}%`;
+            if (textColorValue) textColorValue.textContent = textColor;
+            if (fontWeightValue) fontWeightValue.textContent = `${fontWeight} (${getFontWeightLabel(parseInt(fontWeight))})`;
+            if (fontSizeValue) fontSizeValue.textContent = `${fontSize}px`;
+        }
+
+        // Slider events
+        opacitySlider.addEventListener("input", updateGlassStyle);
+        blurSlider.addEventListener("input", updateGlassStyle);
+        borderSlider.addEventListener("input", updateGlassStyle);
+        fontWeightSlider.addEventListener("input", updateGlassStyle);
+        fontSizeSlider.addEventListener("input", updateGlassStyle);
+        
+        // Text color picker event
+        textColorPicker.addEventListener("input", updateGlassStyle);
+        
+        // Color preset buttons
+        colorPresetButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const color = btn.dataset.color;
+                textColorPicker.value = color;
+                updateGlassStyle();
+            });
+        });
+
+        // Preset buttons
+        const presets = {
+            light: { opacity: 15, blur: 8, border: 5 },
+            medium: { opacity: 30, blur: 12, border: 10 },
+            dark: { opacity: 50, blur: 18, border: 15 },
+            ultra: { opacity: 70, blur: 25, border: 20 }
+        };
+
+        presetButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                presetButtons.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                
+                const preset = presets[btn.dataset.preset];
+                opacitySlider.value = preset.opacity;
+                blurSlider.value = preset.blur;
+                borderSlider.value = preset.border;
+                updateGlassStyle();
+            });
+        });
+
+        // Initialize glass style on load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', updateGlassStyle);
+        } else {
+            updateGlassStyle();
+        }
+        
+        // Also call on window load to ensure everything is ready
+        window.addEventListener('load', updateGlassStyle);
+
+        // Close sidebar when clicking outside
+        document.addEventListener("click", (e) => {
+            if (!controlSidebar.contains(e.target) && e.target !== toggleSidebarBtn) {
+                // Keep sidebar open by default, but allow closing if needed
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener("keydown", (e) => {
+            if (e.key === 'Escape' && !controlSidebar.classList.contains("hidden")) {
+                controlSidebar.classList.add("hidden");
+            }
+        });
+    </script>
+</body>
+</html>
+
